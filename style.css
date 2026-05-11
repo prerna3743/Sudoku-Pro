@@ -1,0 +1,369 @@
+:root {
+    --bg-color: #0b0f19;
+    --surface-color: rgba(30, 41, 59, 0.7);
+    --surface-border: rgba(255, 255, 255, 0.1);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    
+    --accent-primary: #0ea5e9; /* Cyan */
+    --accent-secondary: #8b5cf6; /* Purple */
+    --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    
+    --cell-bg: #1e293b;
+    --cell-bg-alt: #162032; /* Slightly darker for 3x3 alternating effect if needed */
+    --cell-border: #334155;
+    --board-border: #0ea5e9;
+    
+    --cell-hover: rgba(14, 165, 233, 0.2);
+    --cell-selected: rgba(14, 165, 233, 0.4);
+    --cell-highlight: rgba(255, 255, 255, 0.05);
+    --cell-same-number: rgba(139, 92, 246, 0.3);
+    
+    --text-given: #f8fafc;
+    --text-input: #0ea5e9;
+    
+    --error-color: #ef4444;
+    --error-bg: rgba(239, 68, 68, 0.2);
+    
+    --success-color: #10b981;
+    
+    --font-family: 'Outfit', sans-serif;
+    --border-radius: 12px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.08), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+}
+
+.app-container {
+    width: 100%;
+    max-width: 500px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Header */
+header {
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.accent {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Game Info Bar */
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    background: var(--surface-color);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius);
+    padding: 1rem 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.stat-box .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.stat-box .value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.custom-select {
+    background: transparent;
+    color: var(--text-primary);
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    text-align: center;
+}
+
+.custom-select option {
+    background: var(--bg-color);
+    color: var(--text-primary);
+}
+
+/* Board Container */
+.board-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--surface-color);
+    border-radius: var(--border-radius);
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--surface-border);
+}
+
+.sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: 100%;
+    height: 100%;
+    background-color: var(--cell-border);
+    gap: 1px;
+    border: 2px solid var(--board-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Create the 3x3 subgrid thick borders */
+.cell {
+    background-color: var(--cell-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--text-given);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cell:nth-child(3n) {
+    border-right: 2px solid var(--board-border);
+}
+.cell:nth-child(9n) {
+    border-right: none;
+}
+.cell:nth-child(n+19):nth-child(-n+27),
+.cell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 2px solid var(--board-border);
+}
+
+/* Cell States */
+.cell:hover {
+    background-color: var(--cell-hover);
+}
+
+.cell.selected {
+    background-color: var(--cell-selected) !important;
+}
+
+.cell.highlighted {
+    background-color: var(--cell-highlight);
+}
+
+.cell.same-number {
+    background-color: var(--cell-same-number);
+}
+
+.cell.user-input {
+    color: var(--text-input);
+    font-weight: 400;
+}
+
+.cell.error {
+    color: var(--error-color);
+    background-color: var(--error-bg) !important;
+    animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Overlay */
+.game-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(11, 15, 25, 0.85);
+    backdrop-filter: blur(5px);
+    border-radius: var(--border-radius);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+}
+
+.game-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.overlay-content {
+    text-align: center;
+    background: var(--surface-color);
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+}
+
+.game-overlay.hidden .overlay-content {
+    transform: translateY(20px);
+}
+
+.overlay-content h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.overlay-content p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+/* Controls */
+.controls-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: space-around;
+    gap: 1rem;
+}
+
+.btn {
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.primary-btn {
+    background: var(--accent-gradient);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+.primary-btn:hover {
+    box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+    transform: translateY(-2px);
+}
+
+.secondary-btn {
+    background: var(--surface-color);
+    color: var(--text-primary);
+    border: 1px solid var(--surface-border);
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.25rem;
+    border-radius: 50%;
+}
+
+.secondary-btn:hover {
+    background: rgba(255,255,255,0.05);
+    color: var(--accent-primary);
+    transform: translateY(-2px);
+}
+
+/* Numpad */
+.numpad {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 0.5rem;
+}
+
+.num-btn {
+    background: var(--surface-color);
+    border: 1px solid var(--surface-border);
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 500;
+    height: 3.5rem;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.num-btn:hover {
+    background: var(--cell-hover);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    transform: translateY(-2px);
+}
+
+.num-btn:active {
+    transform: translateY(0);
+}
+
+/* Animations */
+@keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+    .app-container {
+        padding: 1rem;
+    }
+    
+    .cell {
+        font-size: 1.25rem;
+    }
+    
+    .numpad {
+        grid-template-columns: repeat(5, 1fr);
+        justify-content: center;
+    }
+    .numpad .num-btn:nth-child(6) {
+        grid-column: 1 / 2;
+    }
+}
